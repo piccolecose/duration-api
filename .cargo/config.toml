@@ -1,0 +1,2 @@
+[alias]
+cov = "llvm-cov --fail-under-lines 75 --ignore-filename-regex src/main.rs --summary-only"
