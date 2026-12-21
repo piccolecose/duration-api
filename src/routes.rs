@@ -76,7 +76,8 @@ pub async fn duration_multipart(mut multipart: Multipart) -> Result<impl IntoRes
             continue;
         }
 
-        let filename = field.file_name().unwrap_or("upload").to_string();
+        let raw_filename = field.file_name().unwrap_or("upload").to_string();
+        let filename = safe_filename(&raw_filename, "upload");
         let data = field
             .bytes()
             .await
@@ -358,7 +359,7 @@ async fn download_file(
         .error_for_status()
         .map_err(|e| AppError::BadRequest(format!("Failed to download {url}: {e}")))?;
 
-    let filename = url_filename(url);
+    let filename = safe_filename(&url_filename(url), "download");
     let file_path = dir.join(&filename);
 
     let bytes = response.bytes().await?;
@@ -380,4 +381,48 @@ fn url_filename(url: &str) -> String {
 
 fn filename_from_url(url: &str) -> String {
     url_filename(url)
+}
+
+/// Collapse a client-supplied name down to its final path component so it can't
+/// escape the destination directory (`../../x`, an absolute path, etc. all
+/// replace or walk out of a `Path::join` base). Falls back to `default` if that
+/// leaves nothing usable (empty, "..", "/", ...).
+fn safe_filename(name: &str, default: &str) -> String {
+    Path::new(name)
+        .file_name()
+        .and_then(|f| f.to_str())
+        .filter(|f| !f.is_empty())
+        .unwrap_or(default)
+        .to_string()
+}
+
+#[cfg(test)]
+mod safe_filename_tests {
+    use super::safe_filename;
+
+    #[test]
+    fn strips_relative_traversal() {
+        assert_eq!(safe_filename("../../tmp/evil", "upload"), "evil");
+    }
+
+    #[test]
+    fn strips_absolute_path() {
+        assert_eq!(safe_filename("/etc/cron.d/evil", "upload"), "evil");
+    }
+
+    #[test]
+    fn falls_back_on_dot_dot() {
+        assert_eq!(safe_filename("..", "upload"), "upload");
+        assert_eq!(safe_filename("../..", "upload"), "upload");
+    }
+
+    #[test]
+    fn falls_back_on_empty() {
+        assert_eq!(safe_filename("", "upload"), "upload");
+    }
+
+    #[test]
+    fn keeps_plain_filename() {
+        assert_eq!(safe_filename("course.zip", "upload"), "course.zip");
+    }
 }
