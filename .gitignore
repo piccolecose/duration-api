@@ -1,2 +1,4 @@
 /target
 *.db
+/node-lib/coverage
+/node-lib/dist
