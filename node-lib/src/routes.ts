@@ -72,10 +72,7 @@ export async function durationUploadHandler(req: Request, res: Response): Promis
       throw AppError.badRequest("No files uploaded");
     }
 
-    const filePaths: [string, string][] = files.map((f) => [
-      f.originalname,
-      f.path,
-    ]);
+    const filePaths: [string, string][] = files.map((f) => [f.originalname, f.path]);
 
     if (filePaths.length === 1) {
       const [, filePath] = filePaths[0];
@@ -95,7 +92,7 @@ export async function durationUploadHandler(req: Request, res: Response): Promis
 
 function buildScormAnalysisResponse(
   analysis: ScormAnalysis,
-  format: string
+  format: string,
 ): ScormAnalysisResponse {
   const readingSeconds = (analysis.wordCount / 200) * 60;
   const quizSeconds = analysis.quizQuestionCount * 30;
@@ -114,7 +111,7 @@ function buildScormAnalysisResponse(
 
 async function processSingleFile(
   filePath: string,
-  format: string
+  format: string,
 ): Promise<SingleDurationResponse | MultiDurationResponse> {
   if (isZipFile(filePath)) {
     const extractDir = path.join(path.dirname(filePath), "scorm_extract");
@@ -127,9 +124,7 @@ async function processSingleFile(
       const durationSeconds = analysis.manifestDurationSeconds ?? contentSeconds;
       return {
         duration: formatDuration(durationSeconds, format),
-        estimatedDuration: contentSeconds > 0
-          ? formatDuration(contentSeconds, format)
-          : undefined,
+        estimatedDuration: contentSeconds > 0 ? formatDuration(contentSeconds, format) : undefined,
         scormAnalysis: scormResp,
       };
     }
@@ -173,9 +168,7 @@ async function processSingleFile(
   }
 
   if (!isSupportedMedia(filePath)) {
-    throw AppError.unsupportedFileType(
-      `Unsupported file type: ${path.extname(filePath)}`
-    );
+    throw AppError.unsupportedFileType(`Unsupported file type: ${path.extname(filePath)}`);
   }
 
   const seconds = await getDurationSeconds(filePath);
@@ -186,7 +179,7 @@ async function processSingleFile(
 
 async function processMultipleFiles(
   files: [string, string][],
-  format: string
+  format: string,
 ): Promise<MultiDurationResponse> {
   let totalSeconds = 0;
   let totalContentSeconds = 0;
@@ -283,7 +276,9 @@ async function processMultipleFiles(
 async function downloadFile(url: string, dir: string): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw AppError.badRequest(`Failed to download ${url}: ${response.status} ${response.statusText}`);
+    throw AppError.badRequest(
+      `Failed to download ${url}: ${response.status} ${response.statusText}`,
+    );
   }
 
   const filename = filenameFromUrl(url);

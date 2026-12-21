@@ -9,8 +9,18 @@ import type { ScormAnalysis } from "./models";
 const execFileAsync = promisify(execFile);
 
 const MEDIA_EXTENSIONS = new Set([
-  "mp4", "avi", "mov", "webm", "mkv",
-  "mp3", "wav", "flac", "ogg", "aac", "wma", "m4a",
+  "mp4",
+  "avi",
+  "mov",
+  "webm",
+  "mkv",
+  "mp3",
+  "wav",
+  "flac",
+  "ogg",
+  "aac",
+  "wma",
+  "m4a",
 ]);
 
 const WORDS_PER_MINUTE = 200;
@@ -27,10 +37,13 @@ export function isZipFile(filePath: string): boolean {
 
 export async function getDurationSeconds(filePath: string): Promise<number> {
   try {
-    const { stdout, stderr } = await execFileAsync("ffprobe", [
-      "-v", "error",
-      "-show_entries", "format=duration",
-      "-of", "default=noprint_wrappers=1:nokey=1",
+    const { stdout } = await execFileAsync("ffprobe", [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
       filePath,
     ]);
 
@@ -161,9 +174,15 @@ export function parseIso8601Duration(s: string): number | null {
       const val = parseFloat(numBuf) || 0;
       numBuf = "";
       switch (ch) {
-        case "Y": totalSeconds += val * 365.25 * 86400; break;
-        case "M": totalSeconds += val * 30.44 * 86400; break;
-        case "D": totalSeconds += val * 86400; break;
+        case "Y":
+          totalSeconds += val * 365.25 * 86400;
+          break;
+        case "M":
+          totalSeconds += val * 30.44 * 86400;
+          break;
+        case "D":
+          totalSeconds += val * 86400;
+          break;
       }
     }
   }
@@ -177,9 +196,15 @@ export function parseIso8601Duration(s: string): number | null {
       const val = parseFloat(numBuf) || 0;
       numBuf = "";
       switch (ch) {
-        case "H": totalSeconds += val * 3600; break;
-        case "M": totalSeconds += val * 60; break;
-        case "S": totalSeconds += val; break;
+        case "H":
+          totalSeconds += val * 3600;
+          break;
+        case "M":
+          totalSeconds += val * 60;
+          break;
+        case "S":
+          totalSeconds += val;
+          break;
       }
     }
   }
@@ -245,9 +270,7 @@ export function countWordsInHtml(html: string): number {
     }
   }
 
-  return clean
-    .split(/\s+/)
-    .filter((w) => w.length > 1 || (w.length === 1 && /^[a-zA-Z]$/.test(w)))
+  return clean.split(/\s+/).filter((w) => w.length > 1 || (w.length === 1 && /^[a-zA-Z]$/.test(w)))
     .length;
 }
 

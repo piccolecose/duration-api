@@ -105,8 +105,18 @@ describe("parseIso8601Duration", () => {
 describe("isSupportedMedia", () => {
   it("recognizes all supported extensions", () => {
     const supported = [
-      "mp4", "avi", "mov", "webm", "mkv",
-      "mp3", "wav", "flac", "ogg", "aac", "wma", "m4a",
+      "mp4",
+      "avi",
+      "mov",
+      "webm",
+      "mkv",
+      "mp3",
+      "wav",
+      "flac",
+      "ogg",
+      "aac",
+      "wma",
+      "m4a",
     ];
     for (const ext of supported) {
       expect(isSupportedMedia(`test.${ext}`)).toBe(true);
@@ -166,7 +176,7 @@ describe("countWordsInHtml", () => {
   });
 
   it("strips script blocks", () => {
-    expect(countWordsInHtml('<script>var x = 1;</script><p>Hello</p>')).toBe(1);
+    expect(countWordsInHtml("<script>var x = 1;</script><p>Hello</p>")).toBe(1);
   });
 
   it("strips style blocks", () => {
@@ -362,7 +372,9 @@ describe("SCORM package parsing", () => {
 
   // Employee health course (with media)
   it("parses employee health course with media", () => {
-    const analysis = assertScormParses("employee-health-and-wellness-sample-course-scorm12-0B2a3WZM.zip");
+    const analysis = assertScormParses(
+      "employee-health-and-wellness-sample-course-scorm12-0B2a3WZM.zip",
+    );
     expect(analysis.mediaFiles.length).toBeGreaterThan(0);
     expect(analysis.wordCount).toBeGreaterThan(0);
   });
@@ -391,7 +403,11 @@ describe("SCORM package parsing", () => {
 
 describe("SCORM content estimation", () => {
   it("calculates content estimation correctly", () => {
-    const zipPath = path.join(TESTFILES, "scorm", "ContentPackagingSingleSCO_SCORM20043rdEdition.zip");
+    const zipPath = path.join(
+      TESTFILES,
+      "scorm",
+      "ContentPackagingSingleSCO_SCORM20043rdEdition.zip",
+    );
     if (!fs.existsSync(zipPath)) return;
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "scorm-test-"));

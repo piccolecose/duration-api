@@ -86,6 +86,7 @@ pub async fn duration_multipart(mut multipart: Multipart) -> Result<impl IntoRes
         let file_path = tmp_dir.path().join(&filename);
         let mut f = tokio::fs::File::create(&file_path).await?;
         f.write_all(&data).await?;
+        f.flush().await?;
 
         file_paths.push((filename, file_path));
     }
@@ -364,6 +365,7 @@ async fn download_file(
     let bytes = response.bytes().await?;
     let mut f = tokio::fs::File::create(&file_path).await?;
     f.write_all(&bytes).await?;
+    f.flush().await?;
 
     Ok(file_path)
 }

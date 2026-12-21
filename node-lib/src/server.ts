@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import multer from "multer";
+import { randomUUID } from "node:crypto";
 import * as os from "node:os";
 import * as path from "node:path";
 import { healthHandler, durationJsonHandler, durationUploadHandler } from "./routes";
@@ -12,7 +13,10 @@ export function createServer(): express.Express {
   app.use(express.json({ limit: "500mb" }));
 
   const upload = multer({
-    dest: path.join(os.tmpdir(), "duration-uploads"),
+    storage: multer.diskStorage({
+      destination: path.join(os.tmpdir(), "duration-uploads"),
+      filename: (_req, file, cb) => cb(null, `${randomUUID()}${path.extname(file.originalname)}`),
+    }),
     limits: { fileSize: 500 * 1024 * 1024 },
   });
 

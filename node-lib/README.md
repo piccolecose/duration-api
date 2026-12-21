@@ -36,8 +36,8 @@ console.log(formatDuration(seconds, "HH:MM:SS")); // "00:03:24"
 
 // Analyze a SCORM package
 const analysis = analyzeScorm("/path/to/course.zip", "/tmp/extract");
-console.log(analysis.wordCount);          // 2500
-console.log(analysis.quizQuestionCount);  // 10
+console.log(analysis.wordCount); // 2500
+console.log(analysis.quizQuestionCount); // 10
 console.log(estimatedContentSeconds(analysis)); // reading time + quiz time in seconds
 ```
 
@@ -135,7 +135,7 @@ Multipart form upload. Fields: `files` (one or more), `format` (optional).
 ### Supported formats
 
 | Format     | Example    |
-|------------|------------|
+| ---------- | ---------- |
 | `HH:MM:SS` | `01:30:45` |
 | `MM:SS`    | `90:45`    |
 | `HH:MM`    | `01:30`    |
