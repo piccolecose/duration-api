@@ -3,7 +3,7 @@ export class AppError extends Error {
 
   constructor(
     message: string,
-    public readonly kind: "BadRequest" | "InternalError" | "UnsupportedFileType"
+    public readonly kind: "BadRequest" | "InternalError" | "UnsupportedFileType",
   ) {
     super(message);
     this.name = "AppError";
