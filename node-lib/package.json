@@ -59,8 +59,8 @@
     "@types/multer": "^1.4.12",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "~4.1.12",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "^5.7.3",
     "vitest": "~4.1.12"
   },
